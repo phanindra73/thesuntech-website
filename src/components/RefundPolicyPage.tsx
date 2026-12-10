@@ -178,7 +178,7 @@ export default function RefundPolicyPage({ onNavigate }: RefundPolicyPageProps) 
               </h4>
               <ul className="space-y-1 text-xs">
                 <li><Link to="/privacy-policy" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-[#e41e3d] transition-colors cursor-pointer text-left block">Privacy Policy</Link></li>
-                <li><button onClick={() => { onNavigate('Terms of Use'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#e41e3d] transition-colors cursor-pointer text-left block">Terms of Use</button></li>
+                <li><Link to="/terms-of-use" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-[#e41e3d] transition-colors cursor-pointer text-left block">Terms of Use</Link></li>
                 <li><button onClick={() => { onNavigate('Disclaimer'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#e41e3d] transition-colors cursor-pointer text-left block">Disclaimer</button></li>
                 <li><button onClick={() => { onNavigate('Refund Policy'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-[#e41e3d] hover:text-[#e41e3d] transition-colors cursor-pointer text-left block font-medium">Refund Policy</button></li>
               </ul>

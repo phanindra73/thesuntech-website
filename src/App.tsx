@@ -17,18 +17,27 @@ import { registerSlowScroll, slowScrollTo } from './utils/scroll';
 const isPrivacyPolicyPath = (pathname: string) =>
   pathname.replace(/\/+$/, '').toLowerCase() === '/privacy-policy';
 
+const isTermsOfUsePath = (pathname: string) =>
+  pathname.replace(/\/+$/, '').toLowerCase() === '/terms-of-use';
+
+const getRouteNavItem = (pathname: string): NavItem | null => {
+  if (isPrivacyPolicyPath(pathname)) return 'Privacy Policy';
+  if (isTermsOfUsePath(pathname)) return 'Terms of Use';
+  return null;
+};
+
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
-  const isPrivacyRoute = isPrivacyPolicyPath(location.pathname);
+  const routeItem = getRouteNavItem(location.pathname);
 
   const [activeItem, setActiveItem] = useState<NavItem>(() =>
-    isPrivacyPolicyPath(location.pathname) ? 'Privacy Policy' : 'Home'
+    getRouteNavItem(location.pathname) ?? 'Home'
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState<string | undefined>(undefined);
   const [wasOnSubpage, setWasOnSubpage] = useState(() =>
-    isPrivacyPolicyPath(location.pathname)
+    getRouteNavItem(location.pathname) !== null
   );
 
   useEffect(() => {
@@ -38,14 +47,19 @@ export default function App() {
 
   // Synchronize route state and document title when URL changes (direct load, Link click, back/forward)
   useEffect(() => {
-    if (isPrivacyRoute) {
+    if (routeItem === 'Privacy Policy') {
       setActiveItem('Privacy Policy');
       document.title = 'Privacy Policy - The Sun Technologies';
+    } else if (routeItem === 'Terms of Use') {
+      setActiveItem('Terms of Use');
+      document.title = 'Terms of Use - The Sun Technologies';
     } else {
       document.title = 'The Sun Technologies - Tech Training & Placements';
-      setActiveItem((prev) => (prev === 'Privacy Policy' ? 'Home' : prev));
+      setActiveItem((prev) =>
+        prev === 'Privacy Policy' || prev === 'Terms of Use' ? 'Home' : prev
+      );
     }
-  }, [isPrivacyRoute]);
+  }, [routeItem]);
 
   const handleNavigate = useCallback(
     (item: NavItem) => {
@@ -58,8 +72,17 @@ export default function App() {
         return;
       }
 
+      if (item === 'Terms of Use') {
+        setActiveItem('Terms of Use');
+        if (!isTermsOfUsePath(location.pathname)) {
+          navigate('/terms-of-use');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
       setActiveItem(item);
-      if (isPrivacyPolicyPath(location.pathname)) {
+      if (getRouteNavItem(location.pathname) !== null) {
         navigate('/');
       }
     },
@@ -68,7 +91,7 @@ export default function App() {
 
   // Handle route transition with slow scroll when transitioning back from a dedicated subpage
   useEffect(() => {
-    const effectiveItem: NavItem = isPrivacyRoute ? 'Privacy Policy' : activeItem;
+    const effectiveItem: NavItem = routeItem ?? activeItem;
     const isSubpage = effectiveItem === 'About' || effectiveItem === 'Academy' || effectiveItem === 'Products' || effectiveItem === 'Collaboration' || effectiveItem === 'Privacy Policy' || effectiveItem === 'Terms of Use' || effectiveItem === 'Disclaimer' || effectiveItem === 'Refund Policy';
     if (isSubpage) {
       setWasOnSubpage(true);
@@ -89,18 +112,21 @@ export default function App() {
         return () => clearTimeout(timer);
       }
     }
-  }, [activeItem, isPrivacyRoute, wasOnSubpage]);
+  }, [activeItem, routeItem, wasOnSubpage]);
 
   const handleOpenModal = (programName?: string) => {
     setSelectedProgram(programName);
     setIsModalOpen(true);
   };
 
-  const effectiveActiveItem: NavItem = isPrivacyRoute ? 'Privacy Policy' : activeItem;
+  const effectiveActiveItem: NavItem = routeItem ?? activeItem;
 
   const renderStandardContent = () => {
-    if (isPrivacyRoute || effectiveActiveItem === 'Privacy Policy') {
+    if (effectiveActiveItem === 'Privacy Policy') {
       return <PrivacyPolicyPage onNavigate={handleNavigate} />;
+    }
+    if (effectiveActiveItem === 'Terms of Use') {
+      return <TermsOfUsePage onNavigate={handleNavigate} />;
     }
     if (effectiveActiveItem === 'About') {
       return <AboutPage onGetStartedClick={() => handleOpenModal()} onNavigate={handleNavigate} />;
@@ -113,9 +139,6 @@ export default function App() {
     }
     if (effectiveActiveItem === 'Collaboration') {
       return <CollaborationPage onNavigate={handleNavigate} />;
-    }
-    if (effectiveActiveItem === 'Terms of Use') {
-      return <TermsOfUsePage onNavigate={handleNavigate} />;
     }
     if (effectiveActiveItem === 'Disclaimer') {
       return <DisclaimerPage onNavigate={handleNavigate} />;
@@ -139,12 +162,14 @@ export default function App() {
       />
 
       {/* 
-        Route & View Switching: Dedicated /privacy-policy route alongside existing SPA subpages.
+        Route & View Switching: Dedicated /privacy-policy and /terms-of-use routes alongside existing SPA subpages.
       */}
       <main className="flex-grow pt-[70px] sm:pt-[155px]">
         <Routes>
           <Route path="/privacy-policy" element={<PrivacyPolicyPage onNavigate={handleNavigate} />} />
           <Route path="/privacy-policy/" element={<PrivacyPolicyPage onNavigate={handleNavigate} />} />
+          <Route path="/terms-of-use" element={<TermsOfUsePage onNavigate={handleNavigate} />} />
+          <Route path="/terms-of-use/" element={<TermsOfUsePage onNavigate={handleNavigate} />} />
           <Route path="*" element={renderStandardContent()} />
         </Routes>
       </main>

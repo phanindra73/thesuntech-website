@@ -549,17 +549,13 @@ export default function AboutPage({ onGetStartedClick, onNavigate }: AboutPagePr
                   </Link>
                 </li>
                 <li>
-                  <button 
-                    onClick={() => {
-                      if (onNavigate) {
-                        onNavigate('Terms of Use');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }
-                    }} 
+                  <Link 
+                    to="/terms-of-use"
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                     className="hover:text-[#e41e3d] transition-colors cursor-pointer text-left block w-full"
                   >
                     Terms of Use
-                  </button>
+                  </Link>
                 </li>
                 <li>
                   <button 

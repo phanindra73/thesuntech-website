@@ -398,12 +398,13 @@ export default function ProductsPage({ onNavigate }: ProductsPageProps) {
                   </Link>
                 </li>
                 <li>
-                  <button 
-                    onClick={() => { onNavigate('Terms of Use'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
+                  <Link 
+                    to="/terms-of-use"
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                     className="hover:text-[#e41e3d] transition-colors cursor-pointer text-left block"
                   >
                     Terms of Use
-                  </button>
+                  </Link>
                 </li>
                 <li>
                   <button 

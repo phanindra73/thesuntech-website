@@ -4,28 +4,36 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
 
-function privacyPolicyStaticFallback(): Plugin {
+function legalRoutesStaticFallback(): Plugin {
   return {
-    name: 'privacy-policy-static-fallback',
+    name: 'legal-routes-static-fallback',
     closeBundle() {
       const distDir = path.resolve(__dirname, 'dist');
       const indexHtmlPath = path.join(distDir, 'index.html');
       if (!fs.existsSync(indexHtmlPath)) return;
 
-      const html = fs.readFileSync(indexHtmlPath, 'utf-8').replace(
-        /<title>.*?<\/title>/,
-        '<title>Privacy Policy - The Sun Technologies</title>'
-      );
-      const targetDir = path.join(distDir, 'privacy-policy');
-      fs.mkdirSync(targetDir, {recursive: true});
-      fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');
+      const baseHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
+      const routes = [
+        {slug: 'privacy-policy', title: 'Privacy Policy - The Sun Technologies'},
+        {slug: 'terms-of-use', title: 'Terms of Use - The Sun Technologies'},
+      ];
+
+      for (const route of routes) {
+        const html = baseHtml.replace(
+          /<title>.*?<\/title>/,
+          `<title>${route.title}</title>`
+        );
+        const targetDir = path.join(distDir, route.slug);
+        fs.mkdirSync(targetDir, {recursive: true});
+        fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');
+      }
     },
   };
 }
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), privacyPolicyStaticFallback()],
+    plugins: [react(), tailwindcss(), legalRoutesStaticFallback()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
